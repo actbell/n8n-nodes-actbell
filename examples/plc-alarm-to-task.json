@@ -1,0 +1,60 @@
+{
+  "name": "ActBell: PLC alarm to alert, write back when resolved",
+  "nodes": [
+    {
+      "parameters": { "httpMethod": "POST", "path": "plc-alarm", "options": {} },
+      "name": "PLC Alarm Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [0, 0]
+    },
+    {
+      "parameters": {
+        "resource": "alert",
+        "operation": "send",
+        "projectId": "prj_factory_a",
+        "eventAction": "={{ $json.body.state === 'ok' ? 'resolve' : 'trigger' }}",
+        "dedupKey": "={{ $json.body.line + '/' + $json.body.machine + '/' + $json.body.code }}",
+        "title": "={{ 'เครื่อง ' + $json.body.machine + ' แจ้งเตือน ' + $json.body.code }}",
+        "additionalFields": {
+          "priority": "critical",
+          "fieldsJson": "={{ JSON.stringify($json.body) }}",
+          "sourceSystem": "plc",
+          "idempotencyKey": "={{ $json.body.event_id }}"
+        }
+      },
+      "name": "ActBell: Send Alert",
+      "type": "@actbell/n8n-nodes-actbell.actBell",
+      "typeVersion": 1,
+      "position": [240, 0],
+      "credentials": { "actBellApi": { "id": "1", "name": "ActBell account" } }
+    },
+    {
+      "parameters": { "events": ["task.resolved"], "projectIds": ["prj_factory_a"], "options": {} },
+      "name": "ActBell Trigger: Task Resolved",
+      "type": "@actbell/n8n-nodes-actbell.actBellTrigger",
+      "typeVersion": 1,
+      "position": [0, 240],
+      "webhookId": "00000000-0000-0000-0000-000000000001",
+      "credentials": { "actBellApi": { "id": "1", "name": "ActBell account" } }
+    },
+    {
+      "parameters": {
+        "resource": "comment",
+        "operation": "create",
+        "taskId": "={{ $json.task_id }}",
+        "text": "=บันทึกลง MES แล้ว (ปิดโดย {{ $json.actor_name }})",
+        "options": {}
+      },
+      "name": "ActBell: Add Comment",
+      "type": "@actbell/n8n-nodes-actbell.actBell",
+      "typeVersion": 1,
+      "position": [240, 240],
+      "credentials": { "actBellApi": { "id": "1", "name": "ActBell account" } }
+    }
+  ],
+  "connections": {
+    "PLC Alarm Webhook": { "main": [[{ "node": "ActBell: Send Alert", "type": "main", "index": 0 }]] },
+    "ActBell Trigger: Task Resolved": { "main": [[{ "node": "ActBell: Add Comment", "type": "main", "index": 0 }]] }
+  }
+}

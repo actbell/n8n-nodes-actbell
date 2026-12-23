@@ -1,0 +1,10 @@
+{
+	"node": "@actbell/n8n-nodes-actbell.actBell",
+	"nodeVersion": "1.0",
+	"codexVersion": "1.0",
+	"categories": ["Productivity", "Communication"],
+	"resources": {
+		"credentialDocumentation": [{ "url": "https://github.com/actbell/n8n-nodes-actbell?tab=readme-ov-file#credentials" }],
+		"primaryDocumentation": [{ "url": "https://github.com/actbell/n8n-nodes-actbell?tab=readme-ov-file" }]
+	}
+}
